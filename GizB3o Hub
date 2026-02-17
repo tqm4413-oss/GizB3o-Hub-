@@ -1,0 +1,144 @@
+-- Xóa GUI cũ để tránh lỗi kẹt màn hình
+if game:GetService("CoreGui"):FindFirstChild("Rayfield") then
+    game:GetService("CoreGui"):FindFirstChild("Rayfield"):Destroy()
+end
+
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "PRISON ESCAPE V2 - TRÙM CUỐI",
+   LoadingTitle = "Đang nạp hệ thống bá đạo...",
+   LoadingSubtitle = "by Gemini AI",
+   ConfigurationSaving = { Enabled = false }
+})
+
+-- --- TAB CHIẾN ĐẤU ---
+local Main = Window:CreateTab("Chiến Đấu", 4483362458)
+
+Main:CreateButton({
+   Name = "DỊCH CHUYỂN TỚI TỌA ĐỘ (Bro soi)",
+   Callback = function()
+       -- Sử dụng tọa độ CFrame chính xác mà bro đã cung cấp
+       local pos = CFrame.new(118.496834, 1214.16858, 1, 0, 0, 0, 1, 0, 0, 0, 1)
+       game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = pos
+       Rayfield:Notify({Title = "Dịch chuyển", Content = "Đã tới vị trí mục tiêu!", Duration = 2})
+   end,
+})
+
+Main:CreateButton({
+   Name = "GOM HẾT VŨ KHÍ (Grab All)",
+   Callback = function()
+       for _, v in pairs(game.Workspace:GetDescendants()) do
+           if v:IsA("Tool") then v:Clone().Parent = game.Players.LocalPlayer.Backpack end
+       end
+       for _, v in pairs(game.ReplicatedStorage:GetDescendants()) do
+           if v:IsA("Tool") then v:Clone().Parent = game.Players.LocalPlayer.Backpack end
+       end
+       Rayfield:Notify({Title = "Xong!", Content = "Đồ chơi đã đầy túi!", Duration = 2})
+   end,
+})
+
+-- --- TAB BÁ ĐẠO (GOD & KILL) ---
+local OpTab = Window:CreateTab("Bá Đạo", 4483362458)
+
+OpTab:CreateToggle({
+   Name = "BẤT TỬ (God Mode)",
+   CurrentValue = false,
+   Flag = "GodMode",
+   Callback = function(Value)
+       _G.GodMode = Value
+       spawn(function()
+           while _G.GodMode do
+               local hum = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+               if hum then
+                   hum.Health = hum.MaxHealth
+               end
+               task.wait(0.1)
+           end
+       end)
+   end,
+})
+
+OpTab:CreateToggle({
+   Name = "KILL AURA (Diệt Cảnh Sát Gần)",
+   CurrentValue = false,
+   Flag = "KillAura",
+   Callback = function(Value)
+       _G.KillAura = Value
+       spawn(function()
+           while _G.KillAura do
+               for _, v in pairs(game.Players:GetPlayers()) do
+                   -- Kiểm tra nếu là cảnh sát và ở gần (tầm 25m)
+                   if v.TeamColor == BrickColor.new("Bright blue") and v ~= game.Players.LocalPlayer then 
+                       if v.Character and v.Character:FindFirstChild("HumanoidRootPart") then
+                           local dist = (game.Players.LocalPlayer.Character.HumanoidRootPart.Position - v.Character.HumanoidRootPart.Position).magnitude
+                           if dist < 25 then
+                               v.Character.Humanoid.Health = 0
+                           end
+                       end
+                   end
+               end
+               task.wait(0.3)
+           end
+       end)
+   end,
+})
+
+-- --- TAB BẢO VỆ ---
+local Protect = Window:CreateTab("Bảo Vệ", 4483362458)
+
+Protect:CreateToggle({
+   Name = "CHỐNG BỊ BẮT (Anti-Arrest)",
+   CurrentValue = false,
+   Callback = function(Value)
+       _G.AntiArrest = Value
+       spawn(function()
+           while _G.AntiArrest do
+               local char = game.Players.LocalPlayer.Character
+               if char then
+                   for _, obj in pairs(char:GetChildren()) do
+                       if obj.Name == "Cuffed" or obj.Name == "Handcuffs" then obj:Destroy() end
+                   end
+               end
+               task.wait(0.1)
+           end
+       end)
+   end,
+})
+
+Protect:CreateToggle({
+   Name = "CHỐNG GIẬT ĐIỆN (Anti-Taser)",
+   CurrentValue = false,
+   Callback = function(Value)
+       _G.AntiTaser = Value
+       spawn(function()
+           while _G.AntiTaser do
+               local hum = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+               if hum and hum.PlatformStand == true then
+                   hum.PlatformStand = false
+               end
+               task.wait(0.1)
+           end
+       end)
+   end,
+})
+
+-- --- TAB DI CHUYỂN ---
+local Move = Window:CreateTab("Cơ Thể", 4483362458)
+
+Move:CreateSlider({
+   Name = "Tốc Độ Chạy",
+   Range = {16, 300},
+   Increment = 1,
+   CurrentValue = 16,
+   Callback = function(V) game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = V end,
+})
+
+Move:CreateButton({
+   Name = "Bật Bay (Fly)",
+   Callback = function() 
+       loadstring(game:HttpGet("https://raw.githubusercontent.com/XNEOFF/FlyGuiV3/main/FlyGuiV3.lua"))() 
+   end,
+})
+
+Rayfield:Notify({Title = "Thành Công!", Content = "Chúc bro quậy nát nhà tù!", Duration = 3})
